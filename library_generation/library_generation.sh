@@ -24,8 +24,8 @@ echo "-------------"
 
 echo "Using:"
 echo "-------------"
-echo $(which arm-none-eabi-gcc)
-echo Version: $(arm-none-eabi-gcc -dumpversion)
+echo "using clang"
+echo "Version: 21.1.1"
 echo "-------------"
 
 ######## Build  ########

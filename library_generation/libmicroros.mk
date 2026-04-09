@@ -9,10 +9,11 @@ else
 	BUILD_TYPE = Release
 endif
 
-X_CC := arm-none-eabi-gcc
-X_CXX := arm-none-eabi-g++
-CFLAGS_INTERNAL := $(RET_CFLAGS) -w -DCLOCK_MONOTONIC=0 -D'__attribute__(x)='
-CXXFLAGS_INTERNAL := $(RET_CFLAGS) -w -DCLOCK_MONOTONIC=0 -D'__attribute__(x)='
+X_CC := /home/codespace/ATfE-21.1.1-Linux-x86_64/bin/clang --target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16
+X_CXX := /home/codespace/ATfE-21.1.1-Linux-x86_64/bin/clang++ --target=arm-none-eabi -mcpu=cortex-m33 -mthumb -mfloat-abi=hard -mfpu=fpv5-sp-d16
+AR := /home/codespace/ATfE-21.1.1-Linux-x86_64/bin/llvm-ar
+CFLAGS_INTERNAL := $(RET_CFLAGS) -w -include $(COMPONENT_DIR)/clang_compat.h -DCLOCK_MONOTONIC=0 -D'__attribute__(x)='
+CXXFLAGS_INTERNAL := $(RET_CFLAGS) -w "-D_LIBCPP_STRING_H_HAS_CONST_OVERLOADS" -DCLOCK_MONOTONIC=0 -D'__attribute__(x)='
 
 all: $(INSTALL_DIR)/libmicroros.a
 
@@ -70,6 +71,8 @@ $(INSTALL_DIR)/micro_ros_src/src:
     touch src/rclc/rclc_examples/COLCON_IGNORE; \
 	touch src/rcl/rcl_yaml_param_parser/COLCON_IGNORE; \
 	cp -rf $(COMPONENT_DIR)/extra_packages src/extra_packages || :;
+	sed -i -e "s/PRId64/\"lld\"/g" $(INSTALL_DIR)/micro_ros_src/src/rcutils/src/time.c;
+	$(COMPONENT_DIR)/patch_rcutils.sh $(INSTALL_DIR);
 
 
 $(INSTALL_DIR)/micro_ros_src/install: $(INSTALL_DIR)/toolchain.cmake $(INSTALL_DIR)/micro_ros_dev/install $(INSTALL_DIR)/micro_ros_src/src
